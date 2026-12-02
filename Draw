@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="th"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>จับสลากของขวัญ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&amp;display=swap">
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#1b1d29;--mute:#6b7085;--line:#e6e8f0;--acc:#5b5bf0;--acc2:#8b5cf6;--err:#dc2626;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1117;--card:#181b25;--ink:#eef0f7;--mute:#9aa0b6;--line:#272b39;--acc:#7c7cff;--acc2:#a78bfa;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1117;--card:#181b25;--ink:#eef0f7;--mute:#9aa0b6;--line:#272b39;--acc:#7c7cff;--acc2:#a78bfa;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 4px 24px rgba(20,20,60,.05)}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--mute);font-weight:500;display:flex;justify-content:space-between}
+input,select,textarea{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;margin-bottom:12px}
+textarea{min-height:130px;resize:vertical}
+select option{color:#000}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+button{width:100%;padding:14px;border:0;border-radius:12px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer}
+button:disabled{opacity:.4}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);font-weight:500;margin-top:8px}
+.msg{font-size:14px;margin:0 0 12px;color:var(--mute)}.msg.err{color:var(--err)}
+.badge{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.reveal{text-align:center;padding:28px 12px;border-radius:16px;border:2px dashed var(--line);margin-top:12px}
+.big{font-size:30px;font-weight:700;margin-top:6px;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎁 จับสลากของขวัญ</h1>
+  <p class="sub">ผู้จัดใส่รายชื่อและสุ่ม / เพื่อนเลือกชื่อ ใส่รหัสส่วนตัว แล้วดูว่าต้องให้ของขวัญใคร</p>
+  <div id="app"></div>
+</main>
+<script type="application/json" id="data">{"id":"YUrMg6B9vEYi","list":[{"n":"ดุม","s":"tiIaMIN/ZvYY7LHgkCNjJw==","i":"hQMJjEfnXfTsJaHG","c":"T7ZbUUAlKCmC0pxN4y2fi+QUyOwAVZEfcQ=="},{"n":"นาย","s":"6c8kHLBJYnsK5ADi4PX2+w==","i":"ZJael+TSZTu8q3Mb","c":"k96J7n5Vxvq8av1kSKLszQLxQE2IWLaPznHbGw=="},{"n":"แน้ก","s":"ojhP06oaB9bH9vRHa2kxjA==","i":"exk/yDHKfBbIpuNM","c":"ZrqLp3yuwD14Aa3gOH6Hvf+K+V+1sACsC3aK9g=="},{"n":"ปุ้ม","s":"Jig2VM/TEynfDigLR3b9Kw==","i":"NUNe1zT7T1MadtGi","c":"bAWFnYdbAPXvxGaZ+ebbRRJRkHvWIMG40Q=="}]}</script>
+<script>
+(async()=>{
+const app=document.getElementById('app'),enc=new TextEncoder(),dec=new TextDecoder();
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a==='class')e.className=v;else if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else e[a]=v}for(const c of k.flat())e.append(c);return e};
+const card=(t,...k)=>el('div',{class:'card'},t,...k);
+const b64=u=>btoa(String.fromCharCode(...u)),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rb=n=>crypto.getRandomValues(new Uint8Array(n));
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const code=()=>Array.from(rb(6),b=>AL[b&31]).join('');
+const normPin=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function key(pin,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+let DATA=null;try{DATA=JSON.parse(document.getElementById('data').textContent)}catch(e){}
+let draft=null,msg='',err=false,result=null;
+const say=(m,e)=>{msg=m;err=!!e;render()};
+const copy=async(t,ta)=>{try{await navigator.clipboard.writeText(t);say('คัดลอกแล้ว')}catch(e){ta.select();say('เลือกข้อความแล้ว กดคัดลอกเอง (Ctrl/Cmd+C)')}};
+
+async function makeDraft(names){
+  const a=names.slice();
+  for(let i=a.length-1;i>0;i--){const j=rb(4).reduce((x,y)=>x*256+y,0)%(i+1);[a[i],a[j]]=[a[j],a[i]]}
+  // วงกลมเดียว: คนที่ i ให้คนที่ i+1 → ไม่ได้ตัวเอง ไม่ซ้ำใคร
+  const list=[],lines=[];
+  for(let i=0;i<a.length;i++){
+    const pin=code(),salt=rb(16),iv=rb(12);
+    const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(pin,salt),enc.encode(a[(i+1)%a.length])));
+    list.push({n:a[i],s:b64(salt),i:b64(iv),c:b64(ct)});lines.push(a[i]+': '+pin);
+  }
+  list.sort((x,y)=>x.n.localeCompare(y.n,'th')); // เรียงตามชื่อ ไม่ให้ลำดับเผยคู่จับ
+  lines.sort((x,y)=>x.localeCompare(y,'th'));
+  return {id:b64(rb(9)).replace(/[^A-Za-z0-9]/g,'x'),list,lines};
+}
+function download(data){
+  const c=document.documentElement.cloneNode(true);
+  c.querySelector('#data').textContent=JSON.stringify(data);
+  c.querySelector('#app').replaceChildren();
+  const blob=new Blob(['<!DOCTYPE html>\n'+c.outerHTML],{type:'text/html'});
+  const a=el('a',{href:URL.createObjectURL(blob),download:'gift-draw.html'});
+  document.body.append(a);a.click();a.remove();
+}
+function organizer(){
+  if(draft){
+    const ta=el('textarea',{readOnly:true,value:draft.lines.join('\n')});
+    return card(el('h2',{},'ผู้จัด: รหัสของแต่ละคน',el('span',{class:'badge'},'อย่าปิดหน้านี้')),
+      el('p',{class:'msg'},'1) คัดลอกรหัสส่งให้แต่ละคน  2) ดาวน์โหลดไฟล์แล้วนำไปอัปโหลดเป็นเว็บ  รหัสจะไม่ถูกเก็บไว้ที่ใด'),ta,
+      el('button',{class:'ghost',onclick:()=>copy(ta.value,ta)},'คัดลอกรหัสทั้งหมด'),
+      el('button',{style:'margin-top:8px',onclick:()=>download({id:draft.id,list:draft.list})},'ดาวน์โหลดไฟล์สำหรับแจกเพื่อน (gift-draw.html)'),
+      el('button',{class:'ghost',onclick:()=>{draft=null;render()}},'สุ่มใหม่'));
+  }
+  const ta=el('textarea',{placeholder:'พิมพ์ชื่อทุกคน บรรทัดละ 1 ชื่อ\nเช่น\nแอน\nบอล\nมายด์'});
+  return card(el('h2',{},'ผู้จัด: ใส่รายชื่อ',el('span',{class:'badge'},'ผู้จัดเท่านั้น')),ta,
+    el('button',{onclick:async()=>{
+      const names=ta.value.split('\n').map(s=>s.trim().replace(/\s+/g,' ')).filter(Boolean);
+      if(names.length<3)return say('ต้องมีอย่างน้อย 3 คน',1);
+      if(new Set(names.map(s=>s.toLowerCase())).size!==names.length)return say('มีชื่อซ้ำ กรุณาแก้ให้ไม่ซ้ำกัน',1);
+      say('กำลังสุ่มและเข้ารหัส…');draft=await makeDraft(names);say('');
+    }},'🎲 สุ่มจับสลาก'));
+}
+
+function viewer(){
+  if(!DATA)return card('',el('p',{class:'msg'},'ผู้จัดยังไม่ได้ประกาศผลการสุ่ม กรุณากลับมาใหม่ภายหลัง'));
+  const sel=el('select',{},DATA.list.map(p=>el('option',{value:p.n},p.n)));
+  const pin=el('input',{placeholder:'รหัสส่วนตัว 6 ตัว',maxLength:12,autocomplete:'off',autocapitalize:'characters'});
+  const go=async()=>{
+    const p=DATA.list.find(x=>x.n===sel.value),k=normPin(pin.value);
+    if(!k)return say('กรุณาใส่รหัส',1);
+    try{
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(p.i)},await key(k,ub(p.s)),ub(p.c));
+      result=dec.decode(pt);say('');
+    }catch(e){result=null;say('รหัสไม่ถูกต้อง',1)}
+  };
+  pin.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  return card(el('h2',{},'ดูผลของฉัน'),sel,pin,el('button',{onclick:go},'ดูว่าฉันจับได้ใคร'),
+    result?el('div',{class:'reveal'},el('div',{},'คุณต้องให้ของขวัญกับ'),el('div',{class:'big'},result),el('button',{class:'ghost',onclick:()=>{result=null;render()}},'ซ่อนผล')):'');
+}
+function render(){
+  const out=[];
+  if(msg)out.push(el('p',{class:'msg'+(err?' err':'')},msg));
+  out.push(DATA?viewer():organizer());
+  app.replaceChildren(...out);
+}
+render();
+})();
+</script>
+
+
+</body></html>
